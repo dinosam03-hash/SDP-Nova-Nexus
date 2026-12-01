@@ -1,1775 +1,436 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-
 <meta charset="UTF-8">
-
-<meta name="viewport"
-content="width=device-width, initial-scale=1.0">
-
-<title>
-SDP V2 • Sistema de Disciplina e Punições
-</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDP V2 • Sistema de Disciplina e Punições</title>
 <style>
-
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-    font-family:'Segoe UI',sans-serif;
-}
-
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
 :root{
-
-    --bg:#020817;
-
-    --card:#091a3b;
-
-    --sidebar:#071327;
-
-    --border:#183251;
-
-    --text:#ffffff;
-
-    --muted:#94a3b8;
-
-    --red:#ef4444;
-
-    --orange:#fb923c;
-
-    --yellow:#fbbf24;
-
-    --green:#22c55e;
-
-    --blue:#38bdf8;
-
-    --purple:#8b5cf6;
-
+  --bg:#020817;--card:#091a3b;--sidebar:#071327;--border:#183251;
+  --text:#fff;--muted:#94a3b8;--red:#ef4444;--orange:#fb923c;
+  --yellow:#fbbf24;--green:#22c55e;--blue:#38bdf8;--purple:#8b5cf6;
 }
-
-body{
-
-    background:var(--bg);
-
-    color:var(--text);
-
-    height:100vh;
-
-    overflow:hidden;
-
-}
-
-#app{
-
-    display:flex;
-
-    height:100vh;
-
-}
-
-/* =======================
-SIDEBAR
-======================= */
-
-.sidebar{
-
-    width:250px;
-
-    background:var(--sidebar);
-
-    border-right:1px solid var(--border);
-
-    padding:20px;
-
-}
-
-.logo{
-
-    font-size:44px;
-
-    font-weight:900;
-
-    color:var(--red);
-
-}
-
-.sub{
-
-    color:var(--muted);
-
-    font-size:13px;
-
-    margin-bottom:20px;
-
-}
-
-.menu{
-
-    display:flex;
-
-    flex-direction:column;
-
-    gap:8px;
-
-}
-
-.menu button{
-
-    border:none;
-
-    padding:14px;
-
-    border-radius:10px;
-
-    cursor:pointer;
-
-    background:#0f172a;
-
-    color:white;
-
-    text-align:left;
-
-}
-
-.menu button:hover{
-
-    background:#1e293b;
-
-}
-
-/* =======================
-MAIN
-======================= */
-
-.main{
-
-    flex:1;
-
-    padding:24px;
-
-    overflow:auto;
-
-}
-
-.titulo{
-
-    font-size:34px;
-
-    font-weight:800;
-
-    margin-bottom:8px;
-
-}
-
-.subtitulo{
-
-    color:var(--muted);
-
-    margin-bottom:20px;
-
-}
-
-/* =======================
-CARDS
-======================= */
-
-.cards{
-
-    display:grid;
-
-    grid-template-columns:
-    repeat(
-        auto-fit,
-        minmax(220px,1fr)
-    );
-
-    gap:14px;
-
-}
-
-.card{
-
-    background:var(--card);
-
-    border:1px solid var(--border);
-
-    border-radius:14px;
-
-    padding:18px;
-
-}
-
-.card h3{
-
-    color:var(--muted);
-
-    font-size:13px;
-
-    margin-bottom:8px;
-
-}
-
-.valor{
-
-    font-size:34px;
-
-    font-weight:800;
-
-}
-
-/* =======================
-FORM
-======================= */
-
-.form{
-
-    display:flex;
-
-    flex-wrap:wrap;
-
-    gap:10px;
-
-    margin-top:20px;
-
-}
-
-input,
-select{
-
-    background:#0f172a;
-
-    border:1px solid #334155;
-
-    color:white;
-
-    padding:12px;
-
-    border-radius:8px;
-
-}
-
-.botao{
-
-    background:var(--red);
-
-    color:white;
-
-    border:none;
-
-    padding:12px 18px;
-
-    border-radius:8px;
-
-    cursor:pointer;
-
-    font-weight:bold;
-
-}
-
-.botao:hover{
-
-    opacity:.9;
-
-}
-
-/* =======================
-LISTAS
-======================= */
-
-.lista{
-
-    display:flex;
-
-    flex-direction:column;
-
-    gap:10px;
-
-}
-
-.item{
-
-    background:var(--card);
-
-    border:1px solid var(--border);
-
-    border-radius:10px;
-
-    padding:14px;
-
-}
-
-.item small{
-
-    display:block;
-
-    margin-top:5px;
-
-    color:var(--muted);
-
-}
-
-/* =======================
-STATUS
-======================= */
-
-.limpo{
-    color:var(--green);
-}
-
-.observacao{
-    color:var(--yellow);
-}
-
-.advertido{
-    color:var(--orange);
-}
-
-.suspenso{
-    color:var(--red);
-}
-
-.rebaixado{
-    color:var(--purple);
-}
-
-.expulso{
-    color:#dc2626;
-}
-
-/* =======================
-RESPONSIVO
-======================= */
-
-@media(max-width:900px){
-
-    #app{
-
-        flex-direction:column;
-
-    }
-
-    .sidebar{
-
-        width:100%;
-
-    }
-
-}
-
+body{background:var(--bg);color:var(--text);height:100vh;overflow:hidden}
+#app{display:flex;height:100vh}
+.sidebar{width:250px;background:var(--sidebar);border-right:1px solid var(--border);padding:20px}
+.logo{font-size:44px;font-weight:900;color:var(--red)}
+.sub{color:var(--muted);font-size:13px;margin-bottom:20px}
+.menu{display:flex;flex-direction:column;gap:8px}
+.menu button{border:none;padding:14px;border-radius:10px;cursor:pointer;background:#0f172a;color:#fff;text-align:left}
+.menu button:hover{background:#1e293b}
+.main{flex:1;padding:24px;overflow:auto}
+.titulo{font-size:34px;font-weight:800;margin-bottom:8px}
+.subtitulo{color:var(--muted);margin-bottom:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px}
+.card h3{color:var(--muted);font-size:13px;margin-bottom:8px}
+.valor{font-size:34px;font-weight:800}
+.form{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+input,select{background:#0f172a;border:1px solid #334155;color:#fff;padding:12px;border-radius:8px;min-width:140px}
+.botao{background:var(--red);color:#fff;border:none;padding:12px 18px;border-radius:8px;cursor:pointer;font-weight:bold}
+.botao:hover{opacity:.9}
+.botao.sec{background:#0f172a;border:1px solid #334155}
+.lista{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.item{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px}
+.item small{display:block;margin-top:5px;color:var(--muted)}
+.msg{margin-top:12px;color:var(--blue);font-size:13px;min-height:18px}
+.limpo{color:var(--green)}.observacao{color:var(--yellow)}.advertido{color:var(--orange)}
+.suspenso{color:var(--red)}.rebaixado{color:var(--purple)}.expulso{color:#dc2626}
+@media(max-width:900px){#app{flex-direction:column}.sidebar{width:100%}body{overflow:auto;height:auto}}
 </style>
-
 </head>
 <body>
-
 <div id="app">
-
-    <!-- SIDEBAR -->
-
-    <aside class="sidebar">
-
-        <div class="logo">
-            SDP
-        </div>
-
-        <div class="sub">
-            Sistema de Disciplina e Punições
-        </div>
-
-        <div class="menu">
-
-            <button onclick="dashboard()">
-                🏠 Dashboard
-            </button>
-
-            <button onclick="membros()">
-                👤 Membros
-            </button>
-
-            <button onclick="ocorrencia()">
-                ⚖ Nova Ocorrência
-            </button>
-
-            <button onclick="historico()">
-                📜 Histórico
-            </button>
-
-            <button onclick="consulta()">
-                🔍 Consulta
-            </button>
-
-            <button onclick="relatorios()">
-                📊 Relatórios
-            </button>
-
-        </div>
-
-    </aside>
-
-    <!-- MAIN -->
-
-    <main class="main">
-
-        <div id="conteudo">
-
-            <div class="titulo">
-                SDP V2
-            </div>
-
-            <div class="subtitulo">
-                Sistema de Disciplina e Punições da Nova Nexus
-            </div>
-
-            <div class="cards">
-
-                <div class="card">
-
-                    <h3>
-                        👤 MEMBROS
-                    </h3>
-
-                    <div class="valor">
-                        0
-                    </div>
-
-                </div>
-
-                <div class="card">
-
-                    <h3>
-                        ⚠ OCORRÊNCIAS
-                    </h3>
-
-                    <div class="valor">
-                        0
-                    </div>
-
-                </div>
-
-                <div class="card">
-
-                    <h3>
-                        📝 ADVERTÊNCIAS
-                    </h3>
-
-                    <div class="valor">
-                        0
-                    </div>
-
-                </div>
-
-                <div class="card">
-
-                    <h3>
-                        ⏸ SUSPENSÕES
-                    </h3>
-
-                    <div class="valor">
-                        0
-                    </div>
-
-                </div>
-
-                <div class="card">
-
-                    <h3>
-                        ⛔ EXPULSOS
-                    </h3>
-
-                    <div class="valor">
-                        0
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </main>
-
+  <aside class="sidebar">
+    <div class="logo">SDP</div>
+    <div class="sub">Sistema de Disciplina e Punições</div>
+    <div class="menu">
+      <button onclick="dashboard()">🏠 Dashboard</button>
+      <button onclick="membros()">👤 Membros</button>
+      <button onclick="ocorrencia()">⚖ Nova Ocorrência</button>
+      <button onclick="historico()">📜 Histórico</button>
+      <button onclick="consulta()">🔍 Consulta</button>
+      <button onclick="relatorios()">📊 Relatórios</button>
+    </div>
+  </aside>
+  <main class="main">
+    <div id="conteudo"></div>
+    <div class="msg" id="msg"></div>
+  </main>
 </div>
+
 <script>
-
-/* ==========================
-BANCO SDP
-========================== */
-
-let banco = {
-
-    membros:{},
-
-    ocorrencias:{}
-
-};
-
-/* ==========================
-TIPOS DE PUNIÇÃO
-========================== */
+const DB = "https://nova-nexus-smn-default-rtdb.firebaseio.com";
+const SDP_URL = DB + "/sdp.json";
+const SMN_MSGS = DB + "/smn/canais/sistema/msgs.json";
 
 const TIPOS_PUNICAO = [
-
-    "Advertência Verbal",
-
-    "Advertência Escrita",
-
-    "Suspensão de Cargo",
-
-    "Rebaixamento",
-
-    "Suspensão Temporária",
-
-    "Expulsão",
-
-    "Observação"
-
+  "Advertência Verbal",
+  "Advertência Escrita",
+  "Suspensão de Cargo",
+  "Rebaixamento",
+  "Suspensão Temporária",
+  "Expulsão",
+  "Observação"
 ];
 
-/* ==========================
-STATUS
-========================== */
+let banco = { membros: {}, ocorrencias: {} };
 
-const STATUS = [
-
-    "Limpo",
-
-    "Sob Observação",
-
-    "Advertido",
-
-    "Suspenso",
-
-    "Rebaixado",
-
-    "Expulso"
-
-];
-
-/* ==========================
-DATA
-========================== */
+function msg(t){
+  const el = document.getElementById("msg");
+  if (el) el.textContent = t || "";
+}
 
 function agora(){
-
-    return new Date()
-    .toLocaleString(
-        "pt-BR"
-    );
-
+  return new Date().toLocaleString("pt-BR");
 }
 
-/* ==========================
-DASHBOARD
-========================== */
-
-function dashboard(){
-
-    const membros =
-    Object.keys(
-        banco.membros
-    ).length;
-
-    const ocorrencias =
-    Object.keys(
-        banco.ocorrencias
-    ).length;
-
-    let advertencias = 0;
-    let suspensoes = 0;
-    let expulsos = 0;
-
-    for(const nome in banco.membros){
-
-        const m =
-        banco.membros[nome];
-
-        advertencias +=
-        m.advertencias || 0;
-
-        suspensoes +=
-        m.suspensoes || 0;
-
-        if(
-            m.status ==
-            "Expulso"
-        ){
-            expulsos++;
-        }
-
-    }
-
-    conteudo.innerHTML = `
-
-    <div class="titulo">
-
-        Dashboard
-
-    </div>
-
-    <div class="cards">
-
-        <div class="card">
-
-            <h3>
-                👤 Membros
-            </h3>
-
-            <div class="valor">
-                ${membros}
-            </div>
-
-        </div>
-
-        <div class="card">
-
-            <h3>
-                ⚠ Ocorrências
-            </h3>
-
-            <div class="valor">
-                ${ocorrencias}
-            </div>
-
-        </div>
-
-        <div class="card">
-
-            <h3>
-                📝 Advertências
-            </h3>
-
-            <div class="valor">
-                ${advertencias}
-            </div>
-
-        </div>
-
-        <div class="card">
-
-            <h3>
-                ⏸ Suspensões
-            </h3>
-
-            <div class="valor">
-                ${suspensoes}
-            </div>
-
-        </div>
-
-        <div class="card">
-
-            <h3>
-                ⛔ Expulsos
-            </h3>
-
-            <div class="valor">
-                ${expulsos}
-            </div>
-
-        </div>
-
-    </div>
-
-    `;
-
+function normalizarBanco(raw){
+  const d = raw && typeof raw === "object" ? raw : {};
+  const membros = (d.membros && typeof d.membros === "object" && !Array.isArray(d.membros))
+    ? d.membros : {};
+  const ocorrencias = (d.ocorrencias && typeof d.ocorrencias === "object" && !Array.isArray(d.ocorrencias))
+    ? d.ocorrencias : {};
+  return { membros, ocorrencias };
 }
 
-/* ==========================
-SALVAR LOCAL
-========================== */
-
-function salvar(){
-
-    localStorage.setItem(
-
-        "sdp_v2",
-
-        JSON.stringify(banco)
-
-    );
-
-}
-
-/* ==========================
-CARREGAR LOCAL
-========================== */
-
-function carregar(){
-
-    const dados =
-
-    localStorage.getItem(
-        "sdp_v2"
-    );
-
-    if(dados){
-
-        banco =
-        JSON.parse(dados);
-
-    }
-
-}
-/* ==========================
-MEMBROS
-========================== */
-
-function membros(){
-
-    let lista = "";
-
-    for(const nome in banco.membros){
-
-        const m = banco.membros[nome];
-
-        lista += `
-
-        <div class="item">
-
-            <b>${m.nome}</b>
-
-            <br>
-
-            Cargo:
-            ${m.cargo}
-
-            <br>
-
-            Status:
-            ${m.status}
-
-            <br>
-
-            Ocorrências:
-            ${m.ocorrencias}
-
-        </div>
-
-        `;
-
-    }
-
-    conteudo.innerHTML = `
-
-    <div class="titulo">
-
-        Membros
-
-    </div>
-
-    <div class="form">
-
-        <input
-        id="nomeMembro"
-        placeholder="Nome">
-
-        <input
-        id="cargoMembro"
-        placeholder="Cargo">
-
-        <button
-        class="botao"
-        onclick="cadastrarMembro()">
-
-            Cadastrar
-
-        </button>
-
-        <button
-        class="botao"
-        onclick="listarMembros()">
-
-            Listar
-
-        </button>
-
-    </div>
-
-    <br>
-
-    <div class="lista">
-
-        ${lista}
-
-    </div>
-
-    `;
-
-}
-
-/* ==========================
-NOVO MEMBRO
-========================== */
-
-function novoMembro(
-
+function novoMembro(nome, cargo){
+  return {
     nome,
-
-    cargo="Membro"
-
-){
-
-    return {
-
-        nome:nome,
-
-        cargo:cargo,
-
-        status:"Limpo",
-
-        advertencias:0,
-
-        suspensoes:0,
-
-        rebaixamentos:0,
-
-        ocorrencias:0,
-
-        criado:agora(),
-
-        ultima_ocorrencia:null
-
-    };
-
+    cargo: cargo || "Membro",
+    status: "Limpo",
+    advertencias: 0,
+    suspensoes: 0,
+    rebaixamentos: 0,
+    ocorrencias: 0,
+    criado: agora(),
+    ultima_ocorrencia: null
+  };
 }
 
-/* ==========================
-CADASTRAR
-========================== */
-
-function cadastrarMembro(){
-
-    const nome =
-
-    document
-    .getElementById(
-        "nomeMembro"
-    )
-    .value
-    .trim();
-
-    const cargo =
-
-    document
-    .getElementById(
-        "cargoMembro"
-    )
-    .value
-    .trim();
-
-    if(!nome){
-
-        alert(
-            "Digite um nome."
-        );
-
-        return;
-
-    }
-
-    if(
-
-        banco.membros[nome]
-
-    ){
-
-        alert(
-            "Já existe."
-        );
-
-        return;
-
-    }
-
-    banco.membros[nome] =
-
-    novoMembro(
-
-        nome,
-
-        cargo || "Membro"
-
-    );
-
-    salvar();
-
-    membros();
-
-    dashboard();
-
+function classeStatus(s){
+  const t = String(s || "").toLowerCase();
+  if (t.includes("expuls")) return "expulso";
+  if (t.includes("rebaix")) return "rebaixado";
+  if (t.includes("suspens")) return "suspenso";
+  if (t.includes("advert")) return "advertido";
+  if (t.includes("observ")) return "observacao";
+  return "limpo";
 }
 
-/* ==========================
-LISTAR
-========================== */
+/* ========== STORAGE ========== */
 
-function listarMembros(){
-
-    membros();
-
+function salvarLocal(){
+  localStorage.setItem("sdp_v2", JSON.stringify(banco));
 }
 
-/* ==========================
-REMOVER
-========================== */
-
-function removerMembro(nome){
-
-    if(
-
-        !confirm(
-            `Remover ${nome}?`
-        )
-
-    ) return;
-
-    delete banco.membros[nome];
-
-    salvar();
-
-    membros();
-
-    dashboard();
-
+function carregarLocal(){
+  try {
+    const dados = localStorage.getItem("sdp_v2");
+    if (dados) banco = normalizarBanco(JSON.parse(dados));
+  } catch (e) {
+    console.error(e);
+    banco = { membros: {}, ocorrencias: {} };
+  }
 }
-/* ==========================
-OCORRÊNCIA
-========================== */
-
-function ocorrencia(){
-
-    let opcoes = "";
-
-    for(const nome in banco.membros){
-
-        opcoes += `
-            <option value="${nome}">
-                ${nome}
-            </option>
-        `;
-    }
-
-    let punicoes = "";
-
-    TIPOS_PUNICAO.forEach(p => {
-
-        punicoes += `
-            <option>
-                ${p}
-            </option>
-        `;
-
-    });
-
-    conteudo.innerHTML = `
-
-    <div class="titulo">
-
-        Nova Ocorrência
-
-    </div>
-
-    <div class="form">
-
-        <select id="ocNome">
-
-            ${opcoes}
-
-        </select>
-
-        <input
-        id="ocLeis"
-        placeholder="Leis quebradas">
-
-        <select id="ocPunicao">
-
-            ${punicoes}
-
-        </select>
-
-        <input
-        id="ocAplicador"
-        placeholder="Aplicador">
-
-        <input
-        id="ocMotivo"
-        placeholder="Motivo">
-
-        <input
-        id="ocObs"
-        placeholder="Observação">
-
-        <button
-        class="botao"
-        onclick="registrarOcorrencia()">
-
-            Registrar
-
-        </button>
-
-    </div>
-
-    `;
-
-}
-
-/* ==========================
-APLICAR STATUS
-========================== */
-
-function aplicarStatus(
-    membro,
-    punicao
-){
-
-    if(
-        punicao === "Expulsão"
-    ){
-
-        membro.status =
-        "Expulso";
-
-    }
-
-    else if(
-
-        punicao.includes(
-            "Rebaixamento"
-        )
-
-    ){
-
-        membro.status =
-        "Rebaixado";
-
-        membro.rebaixamentos++;
-
-    }
-
-    else if(
-
-        punicao.includes(
-            "Suspensão"
-        )
-
-    ){
-
-        membro.status =
-        "Suspenso";
-
-        membro.suspensoes++;
-
-    }
-
-    else if(
-
-        punicao.includes(
-            "Advertência"
-        )
-
-    ){
-
-        membro.status =
-        "Advertido";
-
-        membro.advertencias++;
-
-    }
-
-    else{
-
-        membro.status =
-        "Sob Observação";
-
-    }
-
-}
-
-/* ==========================
-REGISTRAR
-========================== */
-
-function registrarOcorrencia(){
-
-    const nome =
-    document
-    .getElementById(
-        "ocNome"
-    ).value;
-
-    const leis =
-    document
-    .getElementById(
-        "ocLeis"
-    ).value;
-
-    const punicao =
-    document
-    .getElementById(
-        "ocPunicao"
-    ).value;
-
-    const aplicador =
-    document
-    .getElementById(
-        "ocAplicador"
-    ).value;
-
-    const motivo =
-    document
-    .getElementById(
-        "ocMotivo"
-    ).value;
-
-    const obs =
-    document
-    .getElementById(
-        "ocObs"
-    ).value;
-
-    if(!nome){
-
-        alert(
-            "Selecione um membro."
-        );
-
-        return;
-
-    }
-
-    if(!motivo){
-
-        alert(
-            "Digite um motivo."
-        );
-
-        return;
-
-    }
-
-    const id =
-
-    "oc_" +
-    Date.now();
-
-    banco.ocorrencias[id] = {
-
-        id,
-
-        nome,
-
-        leis,
-
-        punicao,
-
-        aplicador,
-
-        motivo,
-
-        obs,
-
-        data:agora()
-
-    };
-
-    const membro =
-
-    banco.membros[nome];
-
-    membro.ocorrencias++;
-
-    membro.ultima_ocorrencia =
-    agora();
-
-    aplicarStatus(
-        membro,
-        punicao
-    );
-
-    salvar();
-
-    alert(
-        "Ocorrência registrada."
-    );
-
-    dashboard();
-
-}
-/* ==========================
-HISTÓRICO
-========================== */
-
-function historico(){
-
-    let lista = "";
-
-    const ocorrencias =
-
-    Object.values(
-        banco.ocorrencias
-    );
-
-    ocorrencias.reverse();
-
-    ocorrencias.forEach(o => {
-
-        lista += `
-
-        <div class="item">
-
-            <b>
-                #${o.id}
-            </b>
-
-            <br>
-
-            👤 ${o.nome}
-
-            <br>
-
-            ⚖ ${o.punicao}
-
-            <br>
-
-            📜 ${o.leis || "—"}
-
-            <br>
-
-            📝 ${o.motivo}
-
-            <br>
-
-            <small>
-
-                ${o.data}
-
-            </small>
-
-        </div>
-
-        `;
-
-    });
-
-    conteudo.innerHTML = `
-
-    <div class="titulo">
-
-        Histórico
-
-    </div>
-
-    <div class="lista">
-
-        ${
-            lista ||
-            "<div class='item'>Nenhuma ocorrência.</div>"
-        }
-
-    </div>
-
-    `;
-
-}
-
-/* ==========================
-CONSULTA
-========================== */
-
-function consulta(){
-
-    let opcoes = "";
-
-    for(const nome in banco.membros){
-
-        opcoes += `
-
-        <option>
-
-            ${nome}
-
-        </option>
-
-        `;
-
-    }
-
-    conteudo.innerHTML = `
-
-    <div class="titulo">
-
-        Consulta
-
-    </div>
-
-    <div class="form">
-
-        <select id="consultaNome">
-
-            ${opcoes}
-
-        </select>
-
-        <button
-        class="botao"
-        onclick="consultarMembro()">
-
-            Consultar
-
-        </button>
-
-    </div>
-
-    <br>
-
-    <div id="resultadoConsulta">
-
-    </div>
-
-    `;
-
-}
-
-/* ==========================
-CONSULTAR MEMBRO
-========================== */
-
-function consultarMembro(){
-
-    const nome =
-
-    document
-    .getElementById(
-        "consultaNome"
-    )
-    .value;
-
-    const membro =
-
-    banco.membros[nome];
-
-    if(!membro) return;
-
-    document
-    .getElementById(
-        "resultadoConsulta"
-    )
-    .innerHTML = `
-
-    <div class="card">
-
-        <h3>
-            👤 Nome
-        </h3>
-
-        ${membro.nome}
-
-        <br><br>
-
-        <h3>
-            🛡 Cargo
-        </h3>
-
-        ${membro.cargo}
-
-        <br><br>
-
-        <h3>
-            ⚠ Status
-        </h3>
-
-        ${membro.status}
-
-        <br><br>
-
-        <h3>
-            📝 Advertências
-        </h3>
-
-        ${membro.advertencias}
-
-        <br><br>
-
-        <h3>
-            ⏸ Suspensões
-        </h3>
-
-        ${membro.suspensoes}
-
-        <br><br>
-
-        <h3>
-            📉 Rebaixamentos
-        </h3>
-
-        ${membro.rebaixamentos}
-
-        <br><br>
-
-        <h3>
-            📜 Ocorrências
-        </h3>
-
-        ${membro.ocorrencias}
-
-    </div>
-
-    `;
-
-}
-
-/* ==========================
-RELATÓRIOS
-========================== */
-
-function relatorios(){
-
-    const membros =
-
-    Object.values(
-        banco.membros
-    );
-
-    const totalMembros =
-
-    membros.length;
-
-    const totalOcorrencias =
-
-    Object.keys(
-        banco.ocorrencias
-    ).length;
-
-    const expulsos =
-
-    membros.filter(
-        m => m.status === "Expulso"
-    ).length;
-
-    const suspensos =
-
-    membros.filter(
-        m => m.status === "Suspenso"
-    ).length;
-
-    const advertidos =
-
-    membros.filter(
-        m => m.status === "Advertido"
-    ).length;
-
-    conteudo.innerHTML = `
-
-    <div class="titulo">
-
-        Relatórios
-
-    </div>
-
-    <div class="cards">
-
-        <div class="card">
-
-            <h3>
-                👤 Membros
-            </h3>
-
-            <div class="valor">
-
-                ${totalMembros}
-
-            </div>
-
-        </div>
-
-        <div class="card">
-
-            <h3>
-                ⚠ Ocorrências
-            </h3>
-
-            <div class="valor">
-
-                ${totalOcorrencias}
-
-            </div>
-
-        </div>
-
-        <div class="card">
-
-            <h3>
-                📝 Advertidos
-            </h3>
-
-            <div class="valor">
-
-                ${advertidos}
-
-            </div>
-
-        </div>
-
-        <div class="card">
-
-            <h3>
-                ⏸ Suspensos
-            </h3>
-
-            <div class="valor">
-
-                ${suspensos}
-
-            </div>
-
-        </div>
-
-        <div class="card">
-
-            <h3>
-                ⛔ Expulsos
-            </h3>
-
-            <div class="valor">
-
-                ${expulsos}
-
-            </div>
-
-        </div>
-
-    </div>
-
-    `;
-
-}
-
-/* ==========================
-FIREBASE
-========================== */
-
-const DB =
-"https://nova-nexus-smn-default-rtdb.firebaseio.com";
-
-const SDP_URL =
-DB + "/sdp.json";
-
-const SMN_MSGS =
-DB +
-"/smn/canais/sistema/msgs.json";
-
-/* ==========================
-CARREGAR FIREBASE
-========================== */
-
-async function carregarFirebase(){
-
-    try{
-
-        const r =
-        await fetch(
-            SDP_URL
-        );
-
-        const dados =
-        await r.json();
-
-        if(dados){
-
-            banco = dados;
-
-        }else{
-
-            await salvarFirebase();
-
-        }
-
-        dashboard();
-
-    }catch(err){
-
-        console.error(err);
-
-    }
-
-}
-
-/* ==========================
-SALVAR FIREBASE
-========================== */
 
 async function salvarFirebase(){
-
-    try{
-
-        await fetch(
-            SDP_URL,
-            {
-                method:"PUT",
-
-                headers:{
-                    "Content-Type":
-                    "application/json"
-                },
-
-                body:
-                JSON.stringify(
-                    banco
-                )
-            }
-        );
-
-    }catch(err){
-
-        console.error(err);
-
-    }
-
+  try {
+    const r = await fetch(SDP_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(banco)
+    });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    msg("Salvo no Firebase.");
+  } catch (err) {
+    console.error(err);
+    msg("Erro ao salvar no Firebase: " + err.message);
+  }
 }
 
-/* ==========================
-SMN
-========================== */
+async function salvar(){
+  banco = normalizarBanco(banco);
+  salvarLocal();
+  await salvarFirebase();
+}
+
+async function carregarFirebase(){
+  try {
+    const r = await fetch(SDP_URL + "?t=" + Date.now());
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const dados = await r.json();
+    if (dados) {
+      banco = normalizarBanco(dados);
+      salvarLocal();
+    } else {
+      await salvarFirebase();
+    }
+  } catch (err) {
+    console.error(err);
+    msg("Firebase offline — usando dados locais.");
+  }
+}
 
 async function enviarSMN(texto){
-
-    try{
-
-        await fetch(
-            SMN_MSGS,
-            {
-                method:"POST",
-
-                headers:{
-                    "Content-Type":
-                    "application/json"
-                },
-
-                body:
-                JSON.stringify({
-
-                    uid:"sistema",
-
-                    nome:"SDP",
-
-                    cargo:"Disciplina",
-
-                    texto:texto,
-
-                    createdAt:
-                    Date.now(),
-
-                    reacoes:{}
-
-                })
-            }
-        );
-
-    }catch(err){
-
-        console.error(err);
-
-    }
-
+  try {
+    const r = await fetch(SMN_MSGS, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        uid: "sistema",
+        nome: "SDP",
+        cargo: "Disciplina",
+        texto: String(texto),
+        createdAt: Date.now(),
+        reacoes: {}
+      })
+    });
+    console.log("SMN status:", r.status);
+    if (!r.ok) console.log(await r.text());
+  } catch (err) {
+    console.error("SMN:", err);
+  }
 }
 
-/* ==========================
-SUBSTITUIR SALVAR
-========================== */
+/* ========== STATUS ========== */
 
-const salvarLocal =
-salvar;
+function aplicarStatus(membro, punicao){
+  if (!membro) return;
+  const p = String(punicao || "");
 
-salvar = async function(){
+  if (p === "Expulsão") {
+    membro.status = "Expulso";
+  } else if (p.includes("Rebaixamento")) {
+    membro.status = "Rebaixado";
+    membro.rebaixamentos = (membro.rebaixamentos || 0) + 1;
+  } else if (p.includes("Suspensão")) {
+    membro.status = "Suspenso";
+    membro.suspensoes = (membro.suspensoes || 0) + 1;
+  } else if (p.includes("Advertência")) {
+    membro.status = "Advertido";
+    membro.advertencias = (membro.advertencias || 0) + 1;
+  } else {
+    membro.status = "Sob Observação";
+  }
+}
 
-    salvarLocal();
+/* ========== TELAS ========== */
 
-    await salvarFirebase();
+function dashboard(){
+  banco = normalizarBanco(banco);
+  const listaM = Object.values(banco.membros || {});
+  const listaO = Object.values(banco.ocorrencias || {});
 
-};
+  let advertencias = 0, suspensoes = 0, expulsos = 0;
+  listaM.forEach(m => {
+    advertencias += Number(m.advertencias) || 0;
+    suspensoes += Number(m.suspensoes) || 0;
+    if (m.status === "Expulso") expulsos++;
+  });
 
-/* ==========================
-INTEGRAR OCORRÊNCIA
-========================== */
+  document.getElementById("conteudo").innerHTML = `
+    <div class="titulo">Dashboard</div>
+    <div class="subtitulo">Disciplina da Nova Nexus • dados em sdp/</div>
+    <div class="cards">
+      <div class="card"><h3>👤 Membros</h3><div class="valor">${listaM.length}</div></div>
+      <div class="card"><h3>⚠ Ocorrências</h3><div class="valor">${listaO.length}</div></div>
+      <div class="card"><h3>📝 Advertências</h3><div class="valor">${advertencias}</div></div>
+      <div class="card"><h3>⏸ Suspensões</h3><div class="valor">${suspensoes}</div></div>
+      <div class="card"><h3>⛔ Expulsos</h3><div class="valor">${expulsos}</div></div>
+    </div>`;
+}
 
-const registrarOriginal =
-registrarOcorrencia;
+function membros(){
+  banco = normalizarBanco(banco);
+  let lista = "";
 
-registrarOcorrencia =
-async function(){
+  Object.values(banco.membros).forEach(m => {
+    lista += `
+      <div class="item">
+        <b>${m.nome}</b><br>
+        Cargo: ${m.cargo || "—"}<br>
+        Status: <span class="${classeStatus(m.status)}">${m.status || "Limpo"}</span><br>
+        Ocorrências: ${m.ocorrencias || 0}
+        <small>
+          <button class="botao sec" onclick="removerMembro('${String(m.nome).replace(/'/g, "\\'")}')">Remover</button>
+        </small>
+      </div>`;
+  });
 
-    const nome =
-    document
-    .getElementById(
-        "ocNome"
-    ).value;
+  document.getElementById("conteudo").innerHTML = `
+    <div class="titulo">Membros</div>
+    <div class="form">
+      <input id="nomeMembro" placeholder="Nome">
+      <input id="cargoMembro" placeholder="Cargo">
+      <button class="botao" onclick="cadastrarMembro()">Cadastrar</button>
+    </div>
+    <div class="lista">${lista || '<div class="item">Nenhum membro.</div>'}</div>`;
+}
 
-    const punicao =
-    document
-    .getElementById(
-        "ocPunicao"
-    ).value;
+async function cadastrarMembro(){
+  const nome = document.getElementById("nomeMembro")?.value.trim();
+  const cargo = document.getElementById("cargoMembro")?.value.trim() || "Membro";
 
-    await registrarOriginal();
+  if (!nome) return alert("Digite um nome.");
+  if (banco.membros[nome]) return alert("Já existe.");
 
-    await enviarSMN(
+  banco.membros[nome] = novoMembro(nome, cargo);
+  await salvar();
+  await enviarSMN(`👤 Novo membro no SDP: ${nome} (${cargo})`);
+  membros();
+}
 
-        `⚖ ${punicao} aplicada em ${nome}`
+async function removerMembro(nome){
+  if (!confirm("Remover " + nome + "?")) return;
+  delete banco.membros[nome];
+  await salvar();
+  await enviarSMN(`🗑️ Membro removido do SDP: ${nome}`);
+  membros();
+}
 
-    );
+function ocorrencia(){
+  banco = normalizarBanco(banco);
+  const nomes = Object.keys(banco.membros || {});
 
-};
+  if (!nomes.length) {
+    document.getElementById("conteudo").innerHTML = `
+      <div class="titulo">Nova Ocorrência</div>
+      <div class="item">Cadastre um membro antes.</div>`;
+    return;
+  }
 
-/* ==========================
-AUTO LOAD
-========================== */
+  const opcoes = nomes.map(n => `<option value="${n}">${n}</option>`).join("");
+  const punicoes = TIPOS_PUNICAO.map(p => `<option value="${p}">${p}</option>`).join("");
 
-window.dashboard =
-dashboard;
+  document.getElementById("conteudo").innerHTML = `
+    <div class="titulo">Nova Ocorrência</div>
+    <div class="form">
+      <select id="ocNome">${opcoes}</select>
+      <input id="ocLeis" placeholder="Leis quebradas (ex: 14, 34)">
+      <select id="ocPunicao">${punicoes}</select>
+      <input id="ocAplicador" placeholder="Aplicador">
+      <input id="ocMotivo" placeholder="Motivo" style="min-width:220px">
+      <input id="ocObs" placeholder="Observação">
+      <button class="botao" onclick="registrarOcorrencia()">Registrar</button>
+    </div>`;
+}
 
-window.membros =
-membros;
+async function registrarOcorrencia(){
+  const nome = document.getElementById("ocNome")?.value;
+  const leis = document.getElementById("ocLeis")?.value.trim() || "—";
+  const punicao = document.getElementById("ocPunicao")?.value;
+  const aplicador = document.getElementById("ocAplicador")?.value.trim() || "Sistema";
+  const motivo = document.getElementById("ocMotivo")?.value.trim();
+  const obs = document.getElementById("ocObs")?.value.trim() || "";
 
-window.ocorrencia =
-ocorrencia;
+  if (!nome) return alert("Selecione um membro.");
+  if (!motivo) return alert("Digite um motivo.");
+  if (!banco.membros[nome]) return alert("Membro não encontrado.");
 
-window.historico =
-historico;
+  const id = "oc_" + Date.now();
+  banco.ocorrencias[id] = {
+    id, nome, leis, punicao, aplicador, motivo, obs, data: agora()
+  };
 
-window.consulta =
-consulta;
+  const membro = banco.membros[nome];
+  membro.ocorrencias = (membro.ocorrencias || 0) + 1;
+  membro.ultima_ocorrencia = agora();
+  aplicarStatus(membro, punicao);
 
-window.relatorios =
-relatorios;
+  await salvar();
+  await enviarSMN(`⚖ ${punicao} aplicada em ${nome} — ${motivo} (leis: ${leis})`);
 
-window.cadastrarMembro =
-cadastrarMembro;
+  alert("Ocorrência registrada.");
+  dashboard();
+}
 
-window.listarMembros =
-listarMembros;
+function historico(){
+  banco = normalizarBanco(banco);
+  const lista = Object.values(banco.ocorrencias || {})
+    .sort((a, b) => String(b.id).localeCompare(String(a.id)));
 
-window.removerMembro =
-removerMembro;
+  const html = lista.map(o => `
+    <div class="item">
+      <b>${o.nome}</b> — ${o.punicao}<br>
+      📜 Leis: ${o.leis || "—"}<br>
+      📝 ${o.motivo || "—"}<br>
+      👤 Aplicador: ${o.aplicador || "—"}
+      <small>${o.data || ""}</small>
+    </div>`).join("");
 
-window.registrarOcorrencia =
-registrarOcorrencia;
+  document.getElementById("conteudo").innerHTML = `
+    <div class="titulo">Histórico</div>
+    <div class="lista">${html || '<div class="item">Nenhuma ocorrência.</div>'}</div>`;
+}
 
-window.consultarMembro =
-consultarMembro;
+function consulta(){
+  banco = normalizarBanco(banco);
+  const nomes = Object.keys(banco.membros || {});
+  const opcoes = nomes.map(n => `<option value="${n}">${n}</option>`).join("");
 
-/* ==========================
-INICIAR
-========================== */
+  document.getElementById("conteudo").innerHTML = `
+    <div class="titulo">Consulta</div>
+    <div class="form">
+      <select id="consultaNome">${opcoes || '<option value="">—</option>'}</select>
+      <button class="botao" onclick="consultarMembro()">Consultar</button>
+    </div>
+    <div id="resultadoConsulta" style="margin-top:16px"></div>`;
+}
 
-carregarFirebase();
+function consultarMembro(){
+  const nome = document.getElementById("consultaNome")?.value;
+  const m = banco.membros[nome];
+  if (!m) return;
 
-/* ==========================
-INICIAR
-========================== */
+  document.getElementById("resultadoConsulta").innerHTML = `
+    <div class="card">
+      <h3>👤 ${m.nome}</h3>
+      Cargo: ${m.cargo}<br>
+      Status: <span class="${classeStatus(m.status)}">${m.status}</span><br>
+      Advertências: ${m.advertencias || 0}<br>
+      Suspensões: ${m.suspensoes || 0}<br>
+      Rebaixamentos: ${m.rebaixamentos || 0}<br>
+      Ocorrências: ${m.ocorrencias || 0}<br>
+      Última: ${m.ultima_ocorrencia || "—"}
+    </div>`;
+}
 
-carregar();
+function relatorios(){
+  banco = normalizarBanco(banco);
+  const membros = Object.values(banco.membros || {});
+  const totalOcorrencias = Object.keys(banco.ocorrencias || {}).length;
 
-dashboard();
+  document.getElementById("conteudo").innerHTML = `
+    <div class="titulo">Relatórios</div>
+    <div class="cards">
+      <div class="card"><h3>👤 Membros</h3><div class="valor">${membros.length}</div></div>
+      <div class="card"><h3>⚠ Ocorrências</h3><div class="valor">${totalOcorrencias}</div></div>
+      <div class="card"><h3>📝 Advertidos</h3><div class="valor">${membros.filter(m => m.status === "Advertido").length}</div></div>
+      <div class="card"><h3>⏸ Suspensos</h3><div class="valor">${membros.filter(m => m.status === "Suspenso").length}</div></div>
+      <div class="card"><h3>⛔ Expulsos</h3><div class="valor">${membros.filter(m => m.status === "Expulso").length}</div></div>
+    </div>`;
+}
 
+/* ========== INIT ========== */
+
+window.dashboard = dashboard;
+window.membros = membros;
+window.ocorrencia = ocorrencia;
+window.historico = historico;
+window.consulta = consulta;
+window.relatorios = relatorios;
+window.cadastrarMembro = cadastrarMembro;
+window.removerMembro = removerMembro;
+window.registrarOcorrencia = registrarOcorrencia;
+window.consultarMembro = consultarMembro;
+
+(async function init(){
+  carregarLocal();
+  await carregarFirebase();
+  dashboard();
+})();
 </script>
+</body>
+</html>
