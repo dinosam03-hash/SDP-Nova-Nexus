@@ -13,7 +13,7 @@
 }
 body{background:var(--bg);color:var(--text);height:100vh;overflow:hidden}
 #app{display:flex;height:100vh}
-.sidebar{width:250px;background:var(--sidebar);border-right:1px solid var(--border);padding:20px}
+.sidebar{width:250px;background:var(--sidebar);border-right:1px solid var(--border);padding:20px;overflow:auto}
 .logo{font-size:44px;font-weight:900;color:var(--red)}
 .sub{color:var(--muted);font-size:13px;margin-bottom:20px}
 .menu{display:flex;flex-direction:column;gap:8px}
@@ -31,12 +31,22 @@ input,select{background:#0f172a;border:1px solid #334155;color:#fff;padding:12px
 .botao{background:var(--red);color:#fff;border:none;padding:12px 18px;border-radius:8px;cursor:pointer;font-weight:bold}
 .botao:hover{opacity:.9}
 .botao.sec{background:#0f172a;border:1px solid #334155}
+.botao.blue{background:var(--blue);color:#04111f}
 .lista{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 .item{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px}
 .item small{display:block;margin-top:5px;color:var(--muted)}
 .msg{margin-top:12px;color:var(--blue);font-size:13px;min-height:18px}
 .limpo{color:var(--green)}.observacao{color:var(--yellow)}.advertido{color:var(--orange)}
 .suspenso{color:var(--red)}.rebaixado{color:var(--purple)}.expulso{color:#dc2626}
+.lei{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin:8px 0}
+.lei .num{color:var(--blue);font-weight:800;font-size:12px}
+.lei h4{margin:4px 0 6px;font-size:16px}
+.lei p{color:#cbd5e1;font-size:13px;line-height:1.45}
+.lei .cat{display:inline-block;margin-top:8px;font-size:11px;color:#94a3b8;background:#0b1220;border:1px solid #1e293b;border-radius:8px;padding:2px 8px}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.filtros button{background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:12px}
+.filtros button.active{background:#7f1d1d;border-color:#ef4444}
+#buscaLei{width:100%;max-width:360px;background:#0f172a;border:1px solid #334155;color:#fff;padding:12px;border-radius:8px}
 @media(max-width:900px){#app{flex-direction:column}.sidebar{width:100%}body{overflow:auto;height:auto}}
 </style>
 </head>
@@ -52,6 +62,7 @@ input,select{background:#0f172a;border:1px solid #334155;color:#fff;padding:12px
       <button onclick="historico()">📜 Histórico</button>
       <button onclick="consulta()">🔍 Consulta</button>
       <button onclick="relatorios()">📊 Relatórios</button>
+      <button onclick="leis()">📖 Leis</button>
     </div>
   </aside>
   <main class="main">
@@ -61,9 +72,12 @@ input,select{background:#0f172a;border:1px solid #334155;color:#fff;padding:12px
 </div>
 
 <script>
+/* ===== DB primeiro ===== */
 const DB = "https://nova-nexus-smn-default-rtdb.firebaseio.com";
 const SDP_URL = DB + "/sdp.json";
 const SMN_MSGS = DB + "/smn/canais/sistema/msgs.json";
+const NEXUS_URL = DB + "/nexus/eventos.json";
+const SISTEMA = "sdp";
 
 const TIPOS_PUNICAO = [
   "Advertência Verbal",
@@ -75,7 +89,52 @@ const TIPOS_PUNICAO = [
   "Observação"
 ];
 
+/* ===== 40 LEIS OFICIAIS ===== */
+const LEIS = [
+  { n:1, cat:"Propósito", titulo:"Entrada por Justiça", texto:"É proibido entrar na Nova Nexus apenas para obter poderes, status, fama ou vantagem pessoal. O motivo principal deve ser a justiça." },
+  { n:2, cat:"Propósito", titulo:"Vontade de Justiça", texto:"Todo membro deve querer a justiça. Quem age contra a justiça do grupo ou a abandonar como valor poderá ser punido." },
+  { n:3, cat:"Confraternidade", titulo:"Não Agressão entre Companheiros", texto:"É proibido bater, agredir ou iniciar violência física contra um companheiro sem motivo legítimo de legítima defesa." },
+  { n:4, cat:"Solidariedade", titulo:"Ajudar os Necessitados", texto:"Membros devem, sempre que possível, ajudar quem precisa — dentro e fora do grupo — sem exigir recompensa." },
+  { n:5, cat:"Tecnologia", titulo:"Uso Ético da Tecnologia", texto:"É proibido usar tecnologia, Nexia, trajes ou sistemas da Nova Nexus para motivos egoístas, vingança ou abuso." },
+  { n:6, cat:"Respeito", titulo:"Não Zoar Ideias", texto:"É proibido ridicularizar, humilhar ou destruir a ideia de outro membro de má-fé. Crítica construtiva é permitida; deboche não." },
+  { n:7, cat:"Hierarquia", titulo:"Respeito à Cadeia de Comando", texto:"A hierarquia existe para ordem e proteção. Desobedecer ordens legítimas dos superiores sem justificativa é infração." },
+  { n:8, cat:"Lealdade", titulo:"Lealdade à Nova Nexus", texto:"É proibido trair o grupo, entregar informações internas a inimigos ou agir para destruir a organização por dentro." },
+  { n:9, cat:"Responsabilidade", titulo:"Assumir Consequências", texto:"Cada membro responde pelos próprios atos. Empurrar culpa em inocentes agrava a punição." },
+  { n:10, cat:"Segunda Chance", titulo:"Direito ao Arrependimento", texto:"Erros podem ser perdoados quando houver arrependimento real e correção. Reincidência reduz o benefício da dúvida." },
+  { n:11, cat:"Poderes", titulo:"Uso Controlado de Poderes", texto:"Poderes e recursos especiais não podem ser usados para intimidar aliados, causar caos inútil ou desrespeitar limites definidos pelos Pilares." },
+  { n:12, cat:"Segredo", titulo:"Proteção de Informações", texto:"Informações internas, planos, senhas, sistemas e dados de membros não podem ser expostos fora do círculo autorizado." },
+  { n:13, cat:"Conduta", titulo:"Honestidade", texto:"Mentir em relatórios oficiais, falsificar avaliações ou enganar deliberadamente a liderança é infração grave." },
+  { n:14, cat:"Conduta", titulo:"Respeito Verbal", texto:"É proibido ofender, xingar ou humilhar companheiros de forma gratuita, inclusive em público ou em canais do grupo." },
+  { n:15, cat:"Missão", titulo:"Não Sabotar Projetos", texto:"É proibido atrapalhar de propósito missões, treinos, sistemas ou projetos oficiais da Nova Nexus." },
+  { n:16, cat:"Unidade", titulo:"Não Criar Facções Hostis", texto:"Formar panelinhas para derrubar líderes legítimos ou dividir o grupo por interesse pessoal é proibido." },
+  { n:17, cat:"Proteção", titulo:"Não Colocar Membros em Risco", texto:"Ações que exponham membros a punição externa, denúncia maliciosa ou perigo desnecessário são infração grave." },
+  { n:18, cat:"Disciplina", titulo:"Cumprir Decisões Oficiais", texto:"Decisões dos Três Pilares e comandos oficiais devem ser respeitadas até serem revistas pela via correta." },
+  { n:19, cat:"Disciplina", titulo:"Não Desafiar Autoridade Legítima", texto:"Negar abertamente a autoridade do superior imediato legítimo, sem canal oficial de contestação, é infração." },
+  { n:20, cat:"Disciplina", titulo:"Não Mandar Superior Calar", texto:"É proibido mandar superiores legítimos “calar a boca” ou tratar a cadeia de comando com desprezo público." },
+  { n:21, cat:"Honra", titulo:"Não Difamar", texto:"Espalhar boatos falsos sobre membros ou líderes para destruir reputação é proibido." },
+  { n:22, cat:"Honra", titulo:"Não Usar Cargo para Abuso", texto:"Cargos existem para servir. Usar patente para humilhar, explorar ou silenciar injustamente é infração." },
+  { n:23, cat:"Treinamento", titulo:"Compromisso com Evolução", texto:"Membros devem buscar melhorar habilidades e conduta. Sabotar o próprio progresso e o dos outros de má-fé é condenável." },
+  { n:24, cat:"Comunicação", titulo:"Canais Corretos", texto:"Problemas graves devem ser levados aos canais oficiais (superior, Pilares, SDP). Criar confusão pública sem tentativa de solução interna agrava o caso." },
+  { n:25, cat:"Justiça", titulo:"Sem Favoritismo Ilegal", texto:"Julgamentos e punições não podem ser vendidos, trocados por amizade indevida ou usados como vingança pessoal." },
+  { n:26, cat:"Justiça", titulo:"Provas e Escuta", texto:"Antes de punição grave, deve-se ouvir o acusado sempre que possível e considerar provas, não só fofoca." },
+  { n:27, cat:"Conduta", titulo:"Proibição de Piadas de Quinta Série", texto:"É estritamente proibido fazer piadas de teor sexual grosseiro, de órgãos genitais ou deboche sexual imaturo nos espaços da Nova Nexus." },
+  { n:28, cat:"Conduta", titulo:"Proibição de Ataque a Gênero/Identidade", texto:"É proibido zoar, ofender ou atacar membros com base em gênero, orientação ou características pessoais para humilhar." },
+  { n:29, cat:"Responsabilidade", titulo:"Não Chantagear", texto:"Usar informação, cargo ou ameaça de denúncia para controlar membros é infração gravíssima." },
+  { n:30, cat:"Hierarquia", titulo:"Respeito ao Superior Imediato", texto:"Todo membro deve respeitar o superior imediato legítimo. Contestação deve ser firme, educada e pelos meios corretos." },
+  { n:31, cat:"Missão", titulo:"Defesa de Inocentes", texto:"A Nova Nexus prioriza proteger inocentes. Causar dano a quem não fez mal, por impulso ou ego, é infração." },
+  { n:32, cat:"Justiça", titulo:"Sem Vingança Pessoal", texto:"Punição oficial não é vingança particular. Resolver rixa pessoal com abuso de poder é proibido." },
+  { n:33, cat:"Sistemas", titulo:"Cuidado com Nexia e Sistemas", texto:"Danificar, invadir ou usar indevidamente Nexia, SMN, STE, SAA, SDP ou sistemas oficiais é infração grave." },
+  { n:34, cat:"Hierarquia", titulo:"Obediência ao Superior Imediato", texto:"Respeitar e cumprir determinações legítimas do superior imediato é obrigatório, salvo ordem ilegal ou que viole estas leis." },
+  { n:35, cat:"Integridade", titulo:"Não Corromper Processos", texto:"É proibido fraudar votações, avaliações, rankings, registros disciplinares ou qualquer processo oficial." },
+  { n:36, cat:"Presença", titulo:"Não Abandonar Posto Crítico", texto:"Quem assume função de proteção ou comando não pode abandoná-la em momento crítico sem aviso e substituição." },
+  { n:37, cat:"Relacionamentos", titulo:"Não Usar o Grupo para Drama", texto:"Transformar o grupo em campo de briga pessoal recorrente, alimentando discórdia de propósito, é infração." },
+  { n:38, cat:"Crescimento", titulo:"Ensinar sem Humilhar", texto:"Correções e ensinamentos devem fortalecer o membro. Humilhar para se sentir superior é proibido." },
+  { n:39, cat:"Lealdade", titulo:"Não Negociar a Nova Nexus", texto:"É proibido oferecer o grupo, seus segredos ou sua estrutura em troca de benefício pessoal externo." },
+  { n:40, cat:"Conduta", titulo:"Dignidade no Trato", texto:"Todo membro deve manter dignidade mínima no trato com companheiros e superiores. Desrespeito grosseiro e reiterado será punido." }
+];
+
 let banco = { membros: {}, ocorrencias: {} };
+let filtroLei = "Todas";
 
 function msg(t){
   const el = document.getElementById("msg");
@@ -86,12 +145,31 @@ function agora(){
   return new Date().toLocaleString("pt-BR");
 }
 
+function esc(s){
+  return String(s || "").replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+}
+
+async function eventoNexus(tipo, dados = {}){
+  try{
+    await fetch(NEXUS_URL, {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify({
+        tipo,
+        origem: SISTEMA,
+        timestamp: Date.now(),
+        dados
+      })
+    });
+  }catch(err){
+    console.error("eventoNexus:", err);
+  }
+}
+
 function normalizarBanco(raw){
   const d = raw && typeof raw === "object" ? raw : {};
-  const membros = (d.membros && typeof d.membros === "object" && !Array.isArray(d.membros))
-    ? d.membros : {};
-  const ocorrencias = (d.ocorrencias && typeof d.ocorrencias === "object" && !Array.isArray(d.ocorrencias))
-    ? d.ocorrencias : {};
+  const membros = (d.membros && typeof d.membros === "object" && !Array.isArray(d.membros)) ? d.membros : {};
+  const ocorrencias = (d.ocorrencias && typeof d.ocorrencias === "object" && !Array.isArray(d.ocorrencias)) ? d.ocorrencias : {};
   return { membros, ocorrencias };
 }
 
@@ -119,32 +197,30 @@ function classeStatus(s){
   return "limpo";
 }
 
-/* ========== STORAGE ========== */
-
 function salvarLocal(){
   localStorage.setItem("sdp_v2", JSON.stringify(banco));
 }
 
 function carregarLocal(){
-  try {
+  try{
     const dados = localStorage.getItem("sdp_v2");
     if (dados) banco = normalizarBanco(JSON.parse(dados));
-  } catch (e) {
+  }catch(e){
     console.error(e);
-    banco = { membros: {}, ocorrencias: {} };
+    banco = { membros:{}, ocorrencias:{} };
   }
 }
 
 async function salvarFirebase(){
-  try {
+  try{
     const r = await fetch(SDP_URL, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      method:"PUT",
+      headers:{ "Content-Type":"application/json" },
       body: JSON.stringify(banco)
     });
     if (!r.ok) throw new Error("HTTP " + r.status);
     msg("Salvo no Firebase.");
-  } catch (err) {
+  }catch(err){
     console.error(err);
     msg("Erro ao salvar no Firebase: " + err.message);
   }
@@ -157,58 +233,53 @@ async function salvar(){
 }
 
 async function carregarFirebase(){
-  try {
+  try{
     const r = await fetch(SDP_URL + "?t=" + Date.now());
     if (!r.ok) throw new Error("HTTP " + r.status);
     const dados = await r.json();
-    if (dados) {
+    if (dados){
       banco = normalizarBanco(dados);
       salvarLocal();
     } else {
       await salvarFirebase();
     }
-  } catch (err) {
+  }catch(err){
     console.error(err);
     msg("Firebase offline — usando dados locais.");
   }
 }
 
 async function enviarSMN(texto){
-  try {
-    const r = await fetch(SMN_MSGS, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+  try{
+    await fetch(SMN_MSGS, {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
       body: JSON.stringify({
-        uid: "sistema",
-        nome: "SDP",
-        cargo: "Disciplina",
-        texto: String(texto),
-        createdAt: Date.now(),
-        reacoes: {}
+        uid:"sistema",
+        nome:"SDP",
+        cargo:"Disciplina",
+        texto:String(texto),
+        createdAt:Date.now(),
+        reacoes:{}
       })
     });
-    console.log("SMN status:", r.status);
-    if (!r.ok) console.log(await r.text());
-  } catch (err) {
+  }catch(err){
     console.error("SMN:", err);
   }
 }
 
-/* ========== STATUS ========== */
-
 function aplicarStatus(membro, punicao){
   if (!membro) return;
   const p = String(punicao || "");
-
-  if (p === "Expulsão") {
+  if (p === "Expulsão"){
     membro.status = "Expulso";
-  } else if (p.includes("Rebaixamento")) {
+  } else if (p.includes("Rebaixamento")){
     membro.status = "Rebaixado";
     membro.rebaixamentos = (membro.rebaixamentos || 0) + 1;
-  } else if (p.includes("Suspensão")) {
+  } else if (p.includes("Suspensão")){
     membro.status = "Suspenso";
     membro.suspensoes = (membro.suspensoes || 0) + 1;
-  } else if (p.includes("Advertência")) {
+  } else if (p.includes("Advertência")){
     membro.status = "Advertido";
     membro.advertencias = (membro.advertencias || 0) + 1;
   } else {
@@ -222,7 +293,6 @@ function dashboard(){
   banco = normalizarBanco(banco);
   const listaM = Object.values(banco.membros || {});
   const listaO = Object.values(banco.ocorrencias || {});
-
   let advertencias = 0, suspensoes = 0, expulsos = 0;
   listaM.forEach(m => {
     advertencias += Number(m.advertencias) || 0;
@@ -239,13 +309,13 @@ function dashboard(){
       <div class="card"><h3>📝 Advertências</h3><div class="valor">${advertencias}</div></div>
       <div class="card"><h3>⏸ Suspensões</h3><div class="valor">${suspensoes}</div></div>
       <div class="card"><h3>⛔ Expulsos</h3><div class="valor">${expulsos}</div></div>
+      <div class="card"><h3>📖 Leis</h3><div class="valor">${LEIS.length}</div></div>
     </div>`;
 }
 
 function membros(){
   banco = normalizarBanco(banco);
   let lista = "";
-
   Object.values(banco.membros).forEach(m => {
     lista += `
       <div class="item">
@@ -254,7 +324,7 @@ function membros(){
         Status: <span class="${classeStatus(m.status)}">${m.status || "Limpo"}</span><br>
         Ocorrências: ${m.ocorrencias || 0}
         <small>
-          <button class="botao sec" onclick="removerMembro('${String(m.nome).replace(/'/g, "\\'")}')">Remover</button>
+          <button class="botao sec" onclick="removerMembro('${esc(m.nome)}')">Remover</button>
         </small>
       </div>`;
   });
@@ -272,13 +342,12 @@ function membros(){
 async function cadastrarMembro(){
   const nome = document.getElementById("nomeMembro")?.value.trim();
   const cargo = document.getElementById("cargoMembro")?.value.trim() || "Membro";
-
   if (!nome) return alert("Digite um nome.");
   if (banco.membros[nome]) return alert("Já existe.");
-
   banco.membros[nome] = novoMembro(nome, cargo);
   await salvar();
-  await enviarSMN(`👤 Novo membro no SDP: ${nome} (${cargo})`);
+  await enviarSMN("👤 Novo membro no SDP: " + nome + " (" + cargo + ")");
+  await eventoNexus("membro_sdp", { nome, cargo });
   membros();
 }
 
@@ -286,35 +355,53 @@ async function removerMembro(nome){
   if (!confirm("Remover " + nome + "?")) return;
   delete banco.membros[nome];
   await salvar();
-  await enviarSMN(`🗑️ Membro removido do SDP: ${nome}`);
+  await enviarSMN("🗑️ Membro removido do SDP: " + nome);
   membros();
 }
 
 function ocorrencia(){
   banco = normalizarBanco(banco);
   const nomes = Object.keys(banco.membros || {});
-
-  if (!nomes.length) {
+  if (!nomes.length){
     document.getElementById("conteudo").innerHTML = `
       <div class="titulo">Nova Ocorrência</div>
       <div class="item">Cadastre um membro antes.</div>`;
     return;
   }
-
   const opcoes = nomes.map(n => `<option value="${n}">${n}</option>`).join("");
   const punicoes = TIPOS_PUNICAO.map(p => `<option value="${p}">${p}</option>`).join("");
+  const leisOps = LEIS.map(l => `<option value="${l.n}">${l.n} — ${l.titulo}</option>`).join("");
 
   document.getElementById("conteudo").innerHTML = `
     <div class="titulo">Nova Ocorrência</div>
+    <div class="subtitulo">Registre a infração com base nas leis oficiais</div>
     <div class="form">
       <select id="ocNome">${opcoes}</select>
-      <input id="ocLeis" placeholder="Leis quebradas (ex: 14, 34)">
+      <input id="ocLeis" placeholder="Leis (ex: 14, 27, 34)">
       <select id="ocPunicao">${punicoes}</select>
       <input id="ocAplicador" placeholder="Aplicador">
       <input id="ocMotivo" placeholder="Motivo" style="min-width:220px">
       <input id="ocObs" placeholder="Observação">
       <button class="botao" onclick="registrarOcorrencia()">Registrar</button>
+    </div>
+    <div style="margin-top:14px">
+      <small style="color:#94a3b8">Atalho: escolher lei para preencher o campo</small><br>
+      <select id="atalhoLei" onchange="addLeiCampo()" style="margin-top:8px;min-width:280px">
+        <option value="">+ adicionar lei...</option>
+        ${leisOps}
+      </select>
     </div>`;
+}
+
+function addLeiCampo(){
+  const sel = document.getElementById("atalhoLei");
+  const campo = document.getElementById("ocLeis");
+  if (!sel || !campo || !sel.value) return;
+  const atual = campo.value.trim();
+  const n = sel.value;
+  if (!atual) campo.value = n;
+  else if (!atual.split(/[,\s]+/).includes(n)) campo.value = atual + ", " + n;
+  sel.value = "";
 }
 
 async function registrarOcorrencia(){
@@ -330,9 +417,7 @@ async function registrarOcorrencia(){
   if (!banco.membros[nome]) return alert("Membro não encontrado.");
 
   const id = "oc_" + Date.now();
-  banco.ocorrencias[id] = {
-    id, nome, leis, punicao, aplicador, motivo, obs, data: agora()
-  };
+  banco.ocorrencias[id] = { id, nome, leis, punicao, aplicador, motivo, obs, data: agora() };
 
   const membro = banco.membros[nome];
   membro.ocorrencias = (membro.ocorrencias || 0) + 1;
@@ -340,7 +425,8 @@ async function registrarOcorrencia(){
   aplicarStatus(membro, punicao);
 
   await salvar();
-  await enviarSMN(`⚖ ${punicao} aplicada em ${nome} — ${motivo} (leis: ${leis})`);
+  await enviarSMN("⚖ " + punicao + " aplicada em " + nome + " — " + motivo + " (leis: " + leis + ")");
+  await eventoNexus("ocorrencia", { nome, leis, punicao, motivo, aplicador });
 
   alert("Ocorrência registrada.");
   dashboard();
@@ -349,7 +435,7 @@ async function registrarOcorrencia(){
 function historico(){
   banco = normalizarBanco(banco);
   const lista = Object.values(banco.ocorrencias || {})
-    .sort((a, b) => String(b.id).localeCompare(String(a.id)));
+    .sort((a,b) => String(b.id).localeCompare(String(a.id)));
 
   const html = lista.map(o => `
     <div class="item">
@@ -369,7 +455,6 @@ function consulta(){
   banco = normalizarBanco(banco);
   const nomes = Object.keys(banco.membros || {});
   const opcoes = nomes.map(n => `<option value="${n}">${n}</option>`).join("");
-
   document.getElementById("conteudo").innerHTML = `
     <div class="titulo">Consulta</div>
     <div class="form">
@@ -383,7 +468,6 @@ function consultarMembro(){
   const nome = document.getElementById("consultaNome")?.value;
   const m = banco.membros[nome];
   if (!m) return;
-
   document.getElementById("resultadoConsulta").innerHTML = `
     <div class="card">
       <h3>👤 ${m.nome}</h3>
@@ -399,28 +483,83 @@ function consultarMembro(){
 
 function relatorios(){
   banco = normalizarBanco(banco);
-  const membros = Object.values(banco.membros || {});
+  const membrosArr = Object.values(banco.membros || {});
   const totalOcorrencias = Object.keys(banco.ocorrencias || {}).length;
-
   document.getElementById("conteudo").innerHTML = `
     <div class="titulo">Relatórios</div>
     <div class="cards">
-      <div class="card"><h3>👤 Membros</h3><div class="valor">${membros.length}</div></div>
+      <div class="card"><h3>👤 Membros</h3><div class="valor">${membrosArr.length}</div></div>
       <div class="card"><h3>⚠ Ocorrências</h3><div class="valor">${totalOcorrencias}</div></div>
-      <div class="card"><h3>📝 Advertidos</h3><div class="valor">${membros.filter(m => m.status === "Advertido").length}</div></div>
-      <div class="card"><h3>⏸ Suspensos</h3><div class="valor">${membros.filter(m => m.status === "Suspenso").length}</div></div>
-      <div class="card"><h3>⛔ Expulsos</h3><div class="valor">${membros.filter(m => m.status === "Expulso").length}</div></div>
+      <div class="card"><h3>📝 Advertidos</h3><div class="valor">${membrosArr.filter(m => m.status === "Advertido").length}</div></div>
+      <div class="card"><h3>⏸ Suspensos</h3><div class="valor">${membrosArr.filter(m => m.status === "Suspenso").length}</div></div>
+      <div class="card"><h3>⛔ Expulsos</h3><div class="valor">${membrosArr.filter(m => m.status === "Expulso").length}</div></div>
     </div>`;
 }
 
-/* ========== INIT ========== */
+/* ========== LEIS ========== */
+function categoriasLeis(){
+  const set = new Set(LEIS.map(l => l.cat));
+  return ["Todas", ...Array.from(set)];
+}
 
+function leis(){
+  filtroLei = "Todas";
+  const cats = categoriasLeis().map(c =>
+    `<button class="${c==="Todas"?"active":""}" onclick="filtrarLeis('${c}')">${c}</button>`
+  ).join("");
+
+  document.getElementById("conteudo").innerHTML = `
+    <div class="titulo">📖 Leis da Nova Nexus</div>
+    <div class="subtitulo">Código Oficial • ${LEIS.length} leis • Documento dos Três Pilares</div>
+    <input id="buscaLei" placeholder="Buscar lei por número, título ou texto..." oninput="renderLeis()">
+    <div class="filtros" id="filtrosLei">${cats}</div>
+    <div id="listaLeis" class="lista"></div>`;
+  renderLeis();
+}
+
+function filtrarLeis(cat){
+  filtroLei = cat;
+  document.querySelectorAll("#filtrosLei button").forEach(b => {
+    b.classList.toggle("active", b.textContent === cat);
+  });
+  renderLeis();
+}
+
+function renderLeis(){
+  const q = (document.getElementById("buscaLei")?.value || "").toLowerCase().trim();
+  let lista = LEIS.filter(l => filtroLei === "Todas" || l.cat === filtroLei);
+  if (q){
+    lista = lista.filter(l =>
+      String(l.n).includes(q) ||
+      l.titulo.toLowerCase().includes(q) ||
+      l.texto.toLowerCase().includes(q) ||
+      l.cat.toLowerCase().includes(q)
+    );
+  }
+
+  const html = lista.map(l => `
+    <div class="lei">
+      <div class="num">LEI ${String(l.n).padStart(2,"0")}</div>
+      <h4>${l.titulo}</h4>
+      <p>${l.texto}</p>
+      <span class="cat">${l.cat}</span>
+    </div>`).join("");
+
+  const box = document.getElementById("listaLeis");
+  if (box) box.innerHTML = html || '<div class="item">Nenhuma lei encontrada.</div>';
+}
+
+/* ========== INIT ========== */
 window.dashboard = dashboard;
 window.membros = membros;
 window.ocorrencia = ocorrencia;
 window.historico = historico;
 window.consulta = consulta;
 window.relatorios = relatorios;
+window.leis = leis;
+window.filtrarLeis = filtrarLeis;
+window.renderLeis = renderLeis;
+window.addLeiCampo = addLeiCampo;
 window.cadastrarMembro = cadastrarMembro;
 window.removerMembro = removerMembro;
 window.registrarOcorrencia = registrarOcorrencia;
